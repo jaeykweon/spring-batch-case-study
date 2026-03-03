@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: spring-batch-case-study
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/batch_study?useSSL=false&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    username: batch_study
+    password: batch_study
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  batch:
+    jdbc:
+      # always: 앱 실행 시 Batch 메타 테이블 재생성 (Job 이력 초기화됨)
+      initialize-schema: embedded
+    job:
+      enabled: false
+
+  sql:
+    init:
+      # 커스텀 테이블 DDL 초기화
+      mode: always
+      schema-locations: classpath:schema.sql
+
+logging:
+  level:
+    org.springframework.batch: INFO
