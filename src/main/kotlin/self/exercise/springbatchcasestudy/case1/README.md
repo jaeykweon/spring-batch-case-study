@@ -12,57 +12,26 @@
 > - 발송 대상: **10,000건** (테스트 시간을 위해 작게 설정, 실제 규모는 100만건으로 계산)
 > - 외부 api에서 멱등키를 지원하지 않음
 
-레거시 문서: [Legacy.md](Legacy.md)
 
----
+## 사용방법 및 문서
 
-## 전체 플로우
+실행하려는 버전 enabled: true 설정
+(둘 다 true 시 v1 끝나고 v2 실행 됨)
 
-```
-앱 시작
-  │
-  ├─ [DataInitializer] notification_target 데이터 초기화 (최초 1회)
-  │
-  └─ [AlimtalkJobRunner] notification 테이블 초기화 → Job 실행
-        │
-        ├─ Step 1. createNotificationListStep (목록 생성)
-        │     notification_target READ
-        │       → Notification(PENDING) 생성
-        │         → notification INSERT
-        │
-        ├─ Step 2. sendAlimtalkStep (알림톡 발송)
-        │     notification(PENDING) READ
-        │       → 외부 API 호출
-        │         → notification UPDATE (SUCCESS / FAILED)
-        │
-        └─ Step 3. retryFailedAlimtalkStep (실패 재발송)
-              notification(FAILED) READ
-                → 외부 API 재호출
-                  → notification UPDATE (SUCCESS / FAILED)
+```yaml
+app:
+  batch:
+    case1:
+      v1:
+        enabled: false
+      v2:
+        enabled: true  
 ```
 
----
+**레거시 문서: [Legacy.md](Legacy.md) ↗️**
 
-## 패키지 구조
+**개선 문서: [Improve.md](Improve.md) ↗️️**
 
-```
-case1/
-├── batch/
-│   ├── AlimtalkJobConfig.kt          # Job 조합 (Step1 → Step2 → Step3)
-│   ├── AlimtalkJobRunner.kt          # 앱 시작 시 Job 실행
-│   ├── NotificationListStepConfig.kt # Step 1: 목록 생성
-│   ├── AlimtalkSendStepConfig.kt     # Step 2: 알림톡 발송 + 공유 Processor / Writer
-│   └── AlimtalkRetryStepConfig.kt    # Step 3: 실패 재발송
-├── domain/
-│   ├── Notification.kt               # 발송 내역 + NotificationStatus
-│   └── NotificationTarget.kt         # 알림 대상자
-├── init/
-│   └── DataInitializer.kt            # 테스트 데이터 초기화
-└── service/
-    ├── AlimtalkApiService.kt          # API 호출 서비스
-    ├── AlimtalkClient.kt              # 외부 API 클라이언트 (Mock)
-    └── AlimtalkResponse.kt            # API 응답 모델
-```
 
 ---
 

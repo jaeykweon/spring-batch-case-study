@@ -3,7 +3,7 @@ spring:
     name: spring-batch-case-study
 
   datasource:
-    url: jdbc:mysql://localhost:3306/batch_study?useSSL=false&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    url: jdbc:mysql://localhost:3306/batch_study?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
     username: batch_study
     password: batch_study
     driver-class-name: com.mysql.cj.jdbc.Driver
@@ -11,16 +11,28 @@ spring:
   batch:
     jdbc:
       # always: 앱 실행 시 Batch 메타 테이블 재생성 (Job 이력 초기화됨)
-      initialize-schema: embedded
+      initialize-schema: never
     job:
+      # Job을 직접 제어하기때문에 자동 실행 방지
       enabled: false
 
   sql:
     init:
       # 커스텀 테이블 DDL 초기화
-      mode: always
+      mode: NEVER
       schema-locations: classpath:schema.sql
 
 logging:
   level:
     org.springframework.batch: INFO
+
+app:
+  batch:
+    case1:
+      v1:
+        enabled: false               # 기본값 true (false 시 v1 Job 비활성화)
+      v2:
+        enabled: true              # 기본값 false (true 시 v2 Job 활성화)
+        tps-limit: 200.0              # Rate Limiter 초당 허용 호출 수
+        thread-pool-size: 30          # API 호출 스레드 풀 크기 (in-flight ~20 + 타임아웃 여유분)
+        failure-rate-threshold: 0.3   # 발송 실패율 임계치 (초과 시 Job 중단 + 알림)

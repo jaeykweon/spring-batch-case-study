@@ -5,6 +5,7 @@ import org.springframework.batch.core.JobParametersBuilder
 import org.springframework.batch.core.launch.JobLauncher
 import org.springframework.boot.ApplicationArguments
 import org.springframework.boot.ApplicationRunner
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.core.annotation.Order
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Component
@@ -15,7 +16,11 @@ import java.time.LocalDateTime
  * - DataInitializer(@Order(1)) 이후 실행되도록 @Order(2)
  * - 매 실행 전 notification 테이블을 초기화해 항상 새로 실행
  * - JobParameter에 timestamp 를 사용해 JobInstance 중복 방지
+ *
+ * 기본값: 활성화 (app.batch.case1.v1.enabled=true)
+ * v1을 비활성화하려면 application.yml에서 app.batch.case1.v1.enabled=false 로 변경한다.
  */
+@ConditionalOnProperty(name = ["app.batch.case1.v1.enabled"], havingValue = "true", matchIfMissing = true)
 @Order(2)
 @Component
 class AlimtalkJobRunner(

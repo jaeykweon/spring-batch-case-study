@@ -1,11 +1,36 @@
 # Legacy: 기본 단일 스레드 청크 처리
 
-## 구현 목표
+## 설명
 
-가장 단순한 형태의 Spring Batch 청크 처리를 구현한다.
-이 단계는 이후 스테이지의 성능 개선 기준선(Baseline)이 된다.
+기존에 
 
 ---
+
+## 플로우
+
+```
+앱 시작
+  │
+  ├─ [DataInitializer] notification_target 데이터 초기화 (최초 1회)
+  │
+  └─ [AlimtalkJobRunner] notification 테이블 초기화 → Job 실행
+        │
+        ├─ Step 1. createNotificationListStep (목록 생성)
+        │     notification_target READ
+        │       → Notification(PENDING) 생성
+        │         → notification INSERT
+        │
+        ├─ Step 2. sendAlimtalkStep (알림톡 발송)
+        │     notification(PENDING) READ
+        │       → 외부 API 호출
+        │         → notification UPDATE (SUCCESS / FAILED)
+        │
+        └─ Step 3. retryFailedAlimtalkStep (실패 재발송)
+              notification(FAILED) READ
+                → 외부 API 재호출
+                  → notification UPDATE (SUCCESS / FAILED)
+```
+
 
 ## 컴포넌트 설명
 

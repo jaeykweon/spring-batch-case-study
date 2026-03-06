@@ -15,4 +15,12 @@ case 1: 알림톡 대량 전송
 
 > 제한 사항: 알림톡 api는 초당 최대 200회의 요청이 가능하다고 가정
 
+|                  | Legacy                                                                            | Improved                                                                              |
+|------------------|-----------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
+| 문서               | [Legacy.md](./src/main/kotlin/self/exercise/springbatchcasestudy/case1/Legacy.md) | [Improved.md](./src/main/kotlin/self/exercise/springbatchcasestudy/case1/Improved.md) |
+| 처리 방식            | 단일 스레드 순차                                                                         | CompletableFuture + Rate Limiter                                                      |
+| TPS              | 10                                                                                | 200 (한도)                                                                              |
+| 1만건 소요 시간 (실측)   | ≈ 20분                                                                             | ≈ 3분                                                                                  |
+| 100만건 소요 시간 (예측) | ≈ 27.8시간                                                                          | ≈ 83분                                                                                 |
+
 
